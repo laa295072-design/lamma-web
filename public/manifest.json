@@ -1,0 +1,19 @@
+{
+  "name": "لَمّة — شات ومكالمات وألعاب",
+  "short_name": "لَمّة",
+  "description": "تطبيق ويب عربي للمحادثات الفورية، مكالمات الصوت والفيديو، المنشورات، والألعاب الجماعية.",
+  "start_url": "/",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#f4f6f8",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "lamma-web",
+  "version": "1.0.0",
+  "description": "لَمّة — تطبيق ويب عربي للشات الفوري، مكالمات WebRTC، المنشورات، والألعاب الجماعية",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "ws": "^8.18.0"
+  }
+}

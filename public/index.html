@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="description" content="لَمّة — تطبيق ويب عربي للشات الفوري، مكالمات الصوت والفيديو، المنشورات، والألعاب الجماعية" />
+  <title>لَمّة — شات، مكالمات، منشورات وألعاب</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="toast" class="toast hidden"></div>
+
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-wrap">
+        <div class="brand-logo">ل</div>
+        <div class="col" style="gap:0;">
+          <h1 class="brand-title">لَمّة</h1>
+          <div class="conn-status">
+            <span id="conn-dot" class="conn-dot"></span>
+            <span id="conn-text">جاري الاتصال...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-share-link" class="pill-btn" title="نسخ رابط الدعوة">🔗 مشاركة</button>
+        <button id="btn-theme" class="icon-btn" title="تبديل المظهر">🌙</button>
+        <button id="btn-profile" class="avatar-btn" style="background:#0f766e;" title="الملف الشخصي">ض</button>
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main class="app-main">
+      <!-- CHATS TAB -->
+      <section id="tab-chats">
+        <div id="chat-list-view" class="section-pad">
+          <div class="card" style="padding:8px 12px;">
+            <input id="chat-search" class="input" style="background:transparent;border:none;padding:2px;" type="text" placeholder="ابحث عن صديق أو محادثة..." />
+          </div>
+
+          <div class="col" style="gap:6px;">
+            <div class="row-between" style="padding-inline:4px;">
+              <span class="muted" style="font-weight:700;">المتصلون الآن (<span id="online-count" class="tabular">0</span>)</span>
+              <span class="muted">اضغط للاتصال أو الشات</span>
+            </div>
+            <div id="online-strip" class="h-strip no-scrollbar"></div>
+          </div>
+
+          <div id="conversations-list" class="col" style="gap:8px;"></div>
+        </div>
+
+        <div id="chat-room-view" class="hidden">
+          <div class="room-header">
+            <div class="row grow" style="min-width:0;">
+              <button id="btn-room-back" class="icon-btn" title="رجوع">→</button>
+              <div id="room-avatar" class="avatar sm" style="background:#0f766e;">ش</div>
+              <div class="col" style="gap:0;">
+                <strong id="room-name" class="truncate" style="font-size:14px;">الشلة العامة</strong>
+                <span id="room-status" class="muted truncate">متاحون للدردشة</span>
+              </div>
+            </div>
+            <div class="row" style="gap:5px;flex-shrink:0;">
+              <button id="btn-room-game" class="btn-soft" title="دعوة لعبة">🎮</button>
+              <button id="btn-room-audio" class="icon-btn" title="مكالمة صوتية حقيقية">📞</button>
+              <button id="btn-room-video" class="icon-btn" title="مكالمة فيديو حقيقية">🎥</button>
+            </div>
+          </div>
+
+          <div id="room-messages" class="messages-area"></div>
+          <div id="typing-bar" class="typing-bar hidden">يكتب الآن...</div>
+
+          <div class="chat-composer">
+            <label class="icon-btn" title="إرسال صورة">
+              <input id="chat-image-input" type="file" accept="image/*" class="hidden" />
+              🖼️
+            </label>
+            <button id="btn-record-voice" class="icon-btn rec-btn" title="تسجيل رسالة صوتية">🎤</button>
+            <input id="chat-message-input" class="input" type="text" placeholder="اكتب رسالتك..." />
+            <button id="btn-send-msg" class="btn-primary" style="padding:9px 14px;">إرسال</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- GAMES TAB -->
+      <section id="tab-games" class="hidden section-pad">
+        <div id="games-hub-view" class="col" style="gap:10px;">
+          <div class="card row-between">
+            <div class="col" style="gap:2px;">
+              <strong style="font-size:15px;">صالة الألعاب الترفيهية</strong>
+              <span class="muted">العب ضد البوت أو أونلاين مباشرة مع صديقك!</span>
+            </div>
+            <div class="stat-box" style="min-width:68px;">
+              <div class="muted">انتصارات</div>
+              <strong id="games-wins-count" class="tabular">0</strong>
+            </div>
+          </div>
+
+          <button class="list-item" onclick="LammaGames.open('xo')">
+            <div class="row grow">
+              <div class="game-icon" style="background:#0f766e;font-size:15px;">X/O</div>
+              <div class="col"><strong>إكس أو (X-O)</strong><span class="muted">ضد البوت، جهاز واحد، أو أونلاين مع صديق</span></div>
+            </div>
+            <span class="btn-primary" style="padding:6px 12px;">العب</span>
+          </button>
+
+          <button class="list-item" onclick="LammaGames.open('trivia')">
+            <div class="row grow">
+              <div class="game-icon" style="background:#d97706;">🧠</div>
+              <div class="col"><strong>أسئلة وثقافة عامة</strong><span class="muted">تحدي سرعة ومعلومات مع عداد وقت ونتائج</span></div>
+            </div>
+            <span class="btn-primary" style="padding:6px 12px;">العب</span>
+          </button>
+
+          <button class="list-item" onclick="LammaGames.open('ludo')">
+            <div class="row grow">
+              <div class="game-icon" style="background:#059669;">🎲</div>
+              <div class="col"><strong>لودو سريعة (Ludo)</strong><span class="muted">لوحة 9×9، ضد البوت أو أونلاين مع صديق</span></div>
+            </div>
+            <span class="btn-primary" style="padding:6px 12px;">العب</span>
+          </button>
+
+          <button class="list-item" onclick="LammaGames.open('cards')">
+            <div class="row grow">
+              <div class="game-icon" style="background:#be123c;">🃏</div>
+              <div class="col"><strong>كوتشينة (بصرة)</strong><span class="muted">52 ورقة، الولد والكومي (7♦) وحساب البصرات</span></div>
+            </div>
+            <span class="btn-primary" style="padding:6px 12px;">العب</span>
+          </button>
+        </div>
+
+        <div id="game-active-view" class="hidden col" style="gap:10px;">
+          <div class="card row-between" style="padding:8px 10px;">
+            <button class="btn-soft" onclick="LammaGames.close()">→ كل الألعاب</button>
+            <strong id="active-game-title" style="font-size:14px;"></strong>
+            <button id="btn-invite-game" class="btn-soft">دعوة صديق</button>
+          </div>
+          <div id="game-stage"></div>
+        </div>
+      </section>
+
+      <!-- FEED TAB -->
+      <section id="tab-feed" class="hidden section-pad">
+        <div class="col" style="gap:6px;">
+          <span class="muted" style="font-weight:700;padding-inline:4px;">القصص (Stories)</span>
+          <div id="stories-strip" class="h-strip no-scrollbar"></div>
+        </div>
+
+        <div class="card col" style="gap:10px;">
+          <div class="row" style="align-items:flex-start;">
+            <div id="composer-avatar" class="avatar sm" style="background:#0f766e;">ض</div>
+            <textarea id="post-text-input" class="textarea" rows="2" placeholder="شارك يومك أو صورة أو تحدي مع الشلة..."></textarea>
+          </div>
+          <div id="post-preview-wrap" class="preview-wrap hidden">
+            <img id="post-image-preview" class="post-img" alt="معاينة الصورة" />
+            <button id="btn-clear-post-img" class="preview-close">✕</button>
+          </div>
+          <div class="row-between" style="border-top:1px solid var(--border);padding-top:8px;">
+            <div class="row" style="gap:6px;">
+              <label class="btn-soft" style="cursor:pointer;">
+                <input id="post-image-input" type="file" accept="image/*" class="hidden" />
+                🖼️ صورة
+              </label>
+              <button id="btn-post-tag" class="btn-soft">🏷️ وسم</button>
+            </div>
+            <button id="btn-publish-post" class="btn-primary" style="padding:7px 16px;">نشر</button>
+          </div>
+        </div>
+
+        <div id="feed-posts-list" class="col" style="gap:10px;"></div>
+      </section>
+
+      <!-- CALLS TAB -->
+      <section id="tab-calls" class="hidden section-pad">
+        <div class="card col" style="gap:8px;">
+          <strong>اتصال صوت أو فيديو مباشر (WebRTC)</strong>
+          <span class="muted">للمكالمات الحقيقية بين جهازين: افتح الرابط نفسه على الهاتفين (عبر HTTPS) واضغط على أيقونة الاتصال بجانب الصديق المتصل.</span>
+          <div id="quick-call-strip" class="h-strip no-scrollbar"></div>
+        </div>
+        <div class="col" style="gap:8px;">
+          <span class="muted" style="font-weight:700;padding-inline:4px;">سجل المكالمات</span>
+          <div id="calls-log-list" class="col" style="gap:8px;"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Nav -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="chats">
+        <span style="font-size:19px;">💬</span>
+        <span>الشات</span>
+        <span id="nav-unread-badge" class="nav-badge hidden">0</span>
+      </button>
+      <button class="nav-btn" data-tab="games">
+        <span style="font-size:19px;">🎮</span>
+        <span>الألعاب</span>
+      </button>
+      <button class="nav-btn" data-tab="feed">
+        <span style="font-size:19px;">📰</span>
+        <span>المنشورات</span>
+      </button>
+      <button class="nav-btn" data-tab="calls">
+        <span style="font-size:19px;">📞</span>
+        <span>المكالمات</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Auth / Welcome Modal -->
+  <div id="auth-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="col" style="align-items:center;text-align:center;gap:6px;">
+        <div class="brand-logo" style="width:52px;height:52px;font-size:24px;">ل</div>
+        <h2 style="margin:0;font-size:19px;">أهلاً بك في لَمّة</h2>
+        <span class="muted">اكتب اسمك واختر لونك لتدخل الشات والمكالمات والألعاب فوراً</span>
+      </div>
+      <div class="col" style="gap:6px;">
+        <label class="muted" style="font-weight:700;">اسمك الظاهر</label>
+        <input id="auth-name-input" class="input" type="text" maxlength="32" placeholder="مثلاً: أحمد علي" />
+      </div>
+      <div class="col" style="gap:6px;">
+        <label class="muted" style="font-weight:700;">اختر لون صورتك</label>
+        <div id="auth-colors" class="color-swatches"></div>
+      </div>
+      <button id="btn-auth-submit" class="btn-primary" style="width:100%;padding:12px;">دخول إلى لَمّة 🚀</button>
+    </div>
+  </div>
+
+  <!-- Comments Modal -->
+  <div id="comments-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="row-between" style="border-bottom:1px solid var(--border);padding-bottom:8px;">
+        <strong>التعليقات</strong>
+        <button class="icon-btn" onclick="closeModal('comments-modal')">✕</button>
+      </div>
+      <div id="comments-list" class="col" style="gap:8px;max-height:48dvh;overflow-y:auto;"></div>
+      <div class="row">
+        <input id="comment-input" class="input grow" type="text" placeholder="اكتب تعليقاً..." />
+        <button id="btn-submit-comment" class="btn-primary">إرسال</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Story Add Modal -->
+  <div id="story-add-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="row-between">
+        <strong>نشر قصة جديدة</strong>
+        <button class="icon-btn" onclick="closeModal('story-add-modal')">✕</button>
+      </div>
+      <textarea id="story-text-input" class="textarea" rows="3" maxlength="200" placeholder="اكتب حالتك أو دعوة لعبة سريعة..."></textarea>
+      <div class="row" style="justify-content:center;gap:8px;" id="story-emoji-picker">
+        <button class="btn-soft" data-emoji="✨">✨</button>
+        <button class="btn-soft" data-emoji="🎲">🎲</button>
+        <button class="btn-soft" data-emoji="🃏">🃏</button>
+        <button class="btn-soft" data-emoji="☕">☕</button>
+        <button class="btn-soft" data-emoji="🔥">🔥</button>
+      </div>
+      <button id="btn-publish-story" class="btn-primary" style="width:100%;">نشر القصة</button>
+    </div>
+  </div>
+
+  <!-- Story Viewer Modal -->
+  <div id="story-view-modal" class="modal-backdrop hidden" style="background:rgba(0,0,0,0.88);">
+    <div id="story-view-card" class="modal-box" style="padding:20px;color:#fff;border:none;min-height:380px;justify-content:space-between;">
+      <div class="row-between">
+        <div class="row">
+          <div id="story-view-avatar" class="avatar sm" style="border:1px solid #fff;">ل</div>
+          <div class="col" style="gap:0;">
+            <strong id="story-view-name"></strong>
+            <span id="story-view-time" style="font-size:12px;opacity:0.85;"></span>
+          </div>
+        </div>
+        <button class="icon-btn" style="background:rgba(0,0,0,0.35);color:#fff;border:none;" onclick="closeModal('story-view-modal')">✕</button>
+      </div>
+      <div id="story-view-body" style="text-align:center;padding:24px 8px;"></div>
+      <div style="text-align:center;font-size:12px;opacity:0.8;">تختفي القصة تلقائياً بعد 24 ساعة</div>
+    </div>
+  </div>
+
+  <!-- Game Invite Modal -->
+  <div id="game-invite-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="row-between">
+        <strong>اختر لعبة للتحدي</strong>
+        <button class="icon-btn" onclick="closeModal('game-invite-modal')">✕</button>
+      </div>
+      <div class="stats-grid-2">
+        <button class="card" style="text-align:center;" onclick="inviteFriendToGame('xo')">
+          <div style="font-size:22px;font-weight:900;color:#0f766e;">X/O</div>
+          <div style="font-weight:700;font-size:13px;">إكس أو (أونلاين)</div>
+        </button>
+        <button class="card" style="text-align:center;" onclick="inviteFriendToGame('ludo')">
+          <div style="font-size:22px;">🎲</div>
+          <div style="font-weight:700;font-size:13px;">لودو (أونلاين)</div>
+        </button>
+        <button class="card" style="text-align:center;" onclick="inviteFriendToGame('trivia')">
+          <div style="font-size:22px;">🧠</div>
+          <div style="font-weight:700;font-size:13px;">أسئلة عامة</div>
+        </button>
+        <button class="card" style="text-align:center;" onclick="inviteFriendToGame('cards')">
+          <div style="font-size:22px;">🃏</div>
+          <div style="font-weight:700;font-size:13px;">بصرة</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WebRTC Call Overlay -->
+  <div id="call-overlay" class="call-overlay hidden">
+    <div style="text-align:center;">
+      <div id="call-type-label" style="font-size:13px;opacity:0.8;">مكالمة صوتية عبر WebRTC</div>
+      <div id="call-status-label" class="tabular" style="font-size:15px;font-weight:700;color:#34d399;margin-top:4px;">جاري الاتصال...</div>
+    </div>
+
+    <div id="call-video-stage" class="call-video-stage hidden">
+      <video id="remote-video" class="remote-video" autoplay playsinline></video>
+      <video id="local-video" class="local-video" autoplay playsinline muted></video>
+    </div>
+
+    <div id="call-audio-stage" class="col" style="align-items:center;gap:14px;">
+      <div id="call-peer-avatar" class="call-avatar-lg" style="background:#0f766e;">ك</div>
+      <strong id="call-peer-name" style="font-size:22px;"></strong>
+      <audio id="remote-audio" autoplay playsinline></audio>
+    </div>
+
+    <!-- Incoming Call Actions -->
+    <div id="call-incoming-controls" class="call-controls hidden">
+      <button id="btn-call-accept" class="call-btn accept" title="رد">📞</button>
+      <button id="btn-call-reject" class="call-btn hangup" title="رفض">✕</button>
+    </div>
+
+    <!-- Active/Outgoing Call Actions -->
+    <div id="call-active-controls" class="call-controls">
+      <button id="btn-call-mute" class="call-btn" title="كتم الميكروفون">🎤</button>
+      <button id="btn-call-cam" class="call-btn hidden" title="إيقاف/تشغيل الكاميرا">📷</button>
+      <button id="btn-call-switch-cam" class="call-btn hidden" title="تبديل الكاميرا">🔄</button>
+      <button id="btn-call-hangup" class="call-btn hangup" title="إنهاء المكالمة">✕</button>
+    </div>
+  </div>
+
+  <script src="/games.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
